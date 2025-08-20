@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Books Available</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: linear-gradient(120deg, #3b5998 0%, #192f6a 100%);
+      margin: 0;
+      min-height: 100vh;
+      animation: fadeInBg 1.5s;
+    }
+    main {
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background: rgba(255,255,255,0.97);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(59,89,152,0.12);
+      animation: fadeInMain 1.2s;
+      display: flex;
+      gap: 2rem;
+    }
+    .sidebar {
+      min-width: 220px;
+      background: #f7f8fa;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(59,89,152,0.09);
+      padding: 1.5rem 1rem;
+      height: fit-content;
+      animation: popIn 0.7s;
+    }
+    .sidebar h3 {
+      color: #3b5998;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      text-align: left;
+      letter-spacing: 0.5px;
+    }
+    .genre-list, .filter-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem 0;
+    }
+    .genre-list li, .filter-list li {
+      margin-bottom: 0.7rem;
+    }
+    .genre-btn, .filter-btn {
+      background: #e6e8fa;
+      color: #3b5998;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background 0.2s, color 0.2s;
+    }
+    .genre-btn.active, .filter-btn.active {
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      color: #fff;
+    }
+    .genre-btn:hover, .filter-btn:hover {
+      background: #d0d6f7;
+      color: #192f6a;
+    }
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    h2 {
+      color: #3b5998;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+      min-height: 400px; /* Ensures grid area stays constant even if empty */
+      /* You can adjust 400px to your preferred minimum height */
+    }
+    .book-card {
+      background: #f7f8fa;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(59,89,152,0.09);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: popIn 0.7s;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .book-card:hover {
+      box-shadow: 0 8px 24px rgba(59,89,152,0.18);
+      transform: scale(1.03);
+      background: #e6e8fa;
+    }
+    .book-img {
+      width: 120px;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(59,89,152,0.09);
+      background: #e6e8fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .book-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #3b5998;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+    .book-author {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 0.7rem;
+      text-align: center;
+    }
+    .book-status {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+      text-align: center;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .available {
+      background: #d4efdf;
+      color: #229954;
+      border: 1px solid #229954;
+    }
+    .issued {
+      background: #fdecea;
+      color: #c0392b;
+      border: 1px solid #c0392b;
+    }
+    .wishlist-btn {
+      padding: 0.6rem 1.2rem;
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.7rem;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 2px 8px rgba(59,89,152,0.09);
+    }
+    .wishlist-btn:hover {
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      transform: scale(1.05);
+    }
+    .added {
+      background: #27ae60 !important;
+      color: #fff !important;
+    }
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      padding: 0.6rem 1.2rem;
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .back-btn:hover {
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      transform: scale(1.05);
+    }
+    @media (max-width: 1200px) {
+      .books-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      main {
+        flex-direction: column;
+      }
+      .sidebar {
+        margin-bottom: 2rem;
+        min-width: unset;
+      }
+    }
+    @media (max-width: 900px) {
+      .books-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.2rem;
+      }
+      .book-card {
+        padding: 0.8rem;
+      }
+      .book-img {
+        width: 90px;
+        height: 130px;
+      }
+    }
+    @media (max-width: 600px) {
+      .books-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+    @keyframes fadeInBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeInMain {
+      from { opacity: 0; transform: scale(0.98);}
+      to { opacity: 1; transform: scale(1);}
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9);}
+      to { opacity: 1; transform: scale(1);}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="sidebar">
+      <h3>Genres</h3>
+      <ul class="genre-list" id="genreList"></ul>
+      <h3>Filter by Status</h3>
+      <ul class="filter-list">
+        <li><button class="filter-btn" id="filterAll">All</button></li>
+        <li><button class="filter-btn" id="filterAvailable">Available</button></li>
+        <li><button class="filter-btn" id="filterIssued">Issued</button></li>
+      </ul>
+    </div>
+    <div class="content-area">
+      <a href="dashboard.html" class="back-btn">&larr; Back to Dashboard</a>
+      <h2>Books Available in Library</h2>
+      <div class="books-grid" id="booksGrid"></div>
+    </div>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      databaseURL: "https://cvvvlibrary-default-rtdb.firebaseio.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let allBooks = [];
+    let selectedGenre = null;
+    let genres = [];
+
+    function renderGenreList() {
+      const genreList = document.getElementById('genreList');
+      genreList.innerHTML = '';
+      // Add "All Genres" button
+      const allLi = document.createElement('li');
+      allLi.innerHTML = `<button class="genre-btn" data-genre="">All Genres</button>`;
+      genreList.appendChild(allLi);
+
+      genres.forEach(genre => {
+        const li = document.createElement('li');
+        li.innerHTML = `<button class="genre-btn" data-genre="${genre}">${genre}</button>`;
+        genreList.appendChild(li);
+      });
+      document.querySelectorAll('.genre-btn').forEach(btn => {
+        btn.onclick = function() {
+          document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          selectedGenre = this.getAttribute('data-genre') || null;
+          renderBooks();
+        };
+      });
+    }
+
+    function renderBooks() {
+      const booksGrid = document.getElementById('booksGrid');
+      booksGrid.innerHTML = '';
+      let filteredBooks = allBooks;
+
+      // Filter by genre
+      if (selectedGenre) {
+        filteredBooks = filteredBooks.filter(book =>
+          Array.isArray(book.genres) && book.genres.includes(selectedGenre)
+        );
+      }
+
+      // Filter by status
+      if (typeof selectedStatus !== "undefined" && selectedStatus !== "All") {
+        filteredBooks = filteredBooks.filter(book =>
+          selectedStatus === "Available"
+            ? book.status === "Available"
+            : book.status === "Not Available"
+        );
+      }
+
+      filteredBooks.forEach((book) => {
+        const statusTag = book.status === "Available"
+          ? `<span class="book-status available">Available</span>`
+          : `<span class="book-status issued">Issued</span>`;
+        const card = document.createElement('div');
+        card.className = 'book-card';
+        card.innerHTML = `
+          <img src="${book.image ? book.image : 'https://openlibrary.org/images/icons/avatar_book-sm.png'}" alt="${book.name}" class="book-img" />
+          <div class="book-title">${book.name}</div>
+          <div class="book-author">by ${book.author}</div>
+          <div style="font-size:0.98rem;color:#3b5998;margin-bottom:0.5rem;">
+            ${Array.isArray(book.genres) ? book.genres.join(', ') : (book.genres || 'Unknown Genre')}
+          </div>
+          ${statusTag}
+        `;
+        booksGrid.appendChild(card);
+      });
+    }
+
+    function loadBooksFromDB() {
+      db.ref('books').once('value', function(snapshot) {
+        const data = snapshot.val();
+        if (data) {
+          allBooks = Object.values(data);
+          // Collect all unique genres from all books
+          genres = [...new Set(allBooks.flatMap(book =>
+            Array.isArray(book.genres) ? book.genres : (book.genres ? [book.genres] : [])
+          ).filter(g => g && g.trim() !== ''))];
+          renderGenreList();
+          renderBooks();
+        } else {
+          allBooks = [];
+          genres = [];
+          renderGenreList();
+          renderBooks();
+        }
+      });
+    }
+
+    // Status filter
+    document.getElementById('filterAll').onclick = function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      selectedStatus = "All";
+      renderBooks();
+    };
+    document.getElementById('filterAvailable').onclick = function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      selectedStatus = "Available";
+      renderBooks();
+    };
+    document.getElementById('filterIssued').onclick = function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      selectedStatus = "Issued";
+      renderBooks();
+    };
+
+    // Initial state
+    document.getElementById('filterAll').classList.add('active');
+    loadBooksFromDB();
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script>
+    // Redirect to login if not authenticated
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (!user) {
+        window.location.replace("../../school-lib.html"); // path to your login page
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Remove Book by ISBN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: #f7f8fa;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      background: rgba(255,255,255,0.85);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 2rem 2.5rem;
+      margin-top: 3rem;
+      min-width: 340px;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2 {
+      font-family: 'Montserrat', sans-serif;
+      color: #192f6a;
+      margin-bottom: 1.2rem;
+    }
+    label {
+      font-weight: 600;
+      color: #192f6a;
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+      align-self: flex-start;
+    }
+    input {
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #3b5998;
+      font-size: 1rem;
+      font-family: 'Roboto',sans-serif;
+      margin-bottom: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      margin-bottom: 1rem;
+    }
+    button:hover {
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      transform: scale(1.04);
+    }
+    .msg {
+      color: #3b5998;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .db-table {
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(25,47,106,0.07);
+      padding: 1.2rem;
+      font-size: 1rem;
+    }
+    .db-table th, .db-table td {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #e3e3e3;
+      text-align: left;
+    }
+    .db-table th {
+      color: #192f6a;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: #f7f8fa;
+    }
+    .db-table tr:last-child td {
+      border-bottom: none;
+    }
+    .confirm-popup {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(25,47,106,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .confirm-box {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.18);
+      padding: 2rem 2.5rem;
+      text-align: center;
+      min-width: 320px;
+      max-width: 350px;
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+    }
+    .confirm-box img {
+      height: 80px;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+    }
+    .confirm-title {
+      font-weight: 700;
+      color: #192f6a;
+      font-size: 1.1rem;
+      margin-bottom: 0.7rem;
+    }
+    .confirm-author {
+      color: #3b5998;
+      font-size: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .confirm-btn {
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      margin: 0 0.5rem;
+    }
+    .confirm-btn:hover {
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Remove Book from Database</h2>
+    <form id="removeForm" autocomplete="off">
+      <label for="removeIsbn">ISBN Number</label>
+      <input type="text" id="removeIsbn" required placeholder="Enter ISBN to remove">
+      <button type="submit">Remove Book</button>
+      <div class="msg" id="removeMsg"></div>
+    </form>
+  </div>
+  <div class="db-table" id="dbTable" style="display:none;">
+    <h3 style="margin-top:0;color:#192f6a;font-family:'Montserrat',sans-serif;">Book Database</h3>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>ISBN</th>
+          <th>Book Name</th>
+          <th>Author</th>
+          <th>Cover</th>
+        </tr>
+      </thead>
+      <tbody id="dbBody">
+      </tbody>
+    </table>
+  </div>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      databaseURL: "https://cvvvlibrary-default-rtdb.firebaseio.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Remove book from database with confirmation and delay
+    document.getElementById('removeForm').onsubmit = function(e) {
+      e.preventDefault();
+      let isbn = document.getElementById('removeIsbn').value.trim();
+      isbn = isbn.replace(/-/g, '');
+      const msg = document.getElementById('removeMsg');
+
+      if (!isbn) {
+        msg.textContent = "Please enter an ISBN.";
+        return;
+      }
+
+      let popup; // Declare popup in the parent scope
+
+      db.ref('books/' + isbn).once('value', function(snapshot) {
+        if (snapshot.exists()) {
+          const book = snapshot.val();
+          // Create popup
+          popup = document.createElement('div');
+          popup.className = 'confirm-popup';
+          popup.innerHTML = `
+            <div class="confirm-box">
+              ${book.image ? `<img src="${book.image}" alt="cover">` : ''}
+              <div class="confirm-title">Remove this book?</div>
+              <div style="font-size:1.05rem;font-weight:600;">${book.name}</div>
+              <div class="confirm-author">by ${book.author}</div>
+              <button class="confirm-btn" id="confirmYes" disabled>Yes, Remove</button>
+              <button class="confirm-btn" id="confirmNo">Cancel</button>
+              <div id="waitMsg" style="color:#888;margin-top:0.7rem;font-size:0.95rem;">Please wait 3 seconds...</div>
+            </div>
+          `;
+          document.body.appendChild(popup);
+
+          // Enable remove after 3 seconds
+          let canRemove = false;
+          setTimeout(() => {
+            document.getElementById('confirmYes').disabled = false;
+            document.getElementById('waitMsg').textContent = "You can now confirm removal.";
+            canRemove = true;
+          }, 3000);
+
+          // Cancel button works
+          document.getElementById('confirmNo').onclick = function() {
+            if (popup && popup.parentNode) {
+              document.body.removeChild(popup);
+            }
+          };
+
+          // Remove on button click
+          document.getElementById('confirmYes').onclick = function() {
+            if (!canRemove) return;
+            removeBook();
+          };
+
+          // Remove on Enter key (only after 3 seconds)
+          popup.addEventListener('keydown', function(ev) {
+            if (ev.key === "Enter" && canRemove) {
+              removeBook();
+            }
+            if (ev.key === "Escape") {
+              if (popup && popup.parentNode) {
+                document.body.removeChild(popup);
+              }
+            }
+          });
+          // Focus popup for key events
+          popup.tabIndex = -1;
+          popup.focus();
+
+          function removeBook() {
+            db.ref('books/' + isbn).remove(function(error) {
+              if (error) {
+                msg.textContent = "Error removing book. Try again.";
+              } else {
+                msg.textContent = "Book removed successfully!";
+                document.getElementById('removeIsbn').value = '';
+                document.getElementById('removeIsbn').focus();
+                setTimeout(loadBooks, 500);
+              }
+              setTimeout(() => { msg.textContent = ""; }, 2000);
+              // Always close the popup after deletion
+              if (popup && popup.parentNode) {
+                document.body.removeChild(popup);
+              }
+            });
+          }
+        } else {
+          msg.textContent = "Book not found with this ISBN.";
+          setTimeout(() => { msg.textContent = ""; }, 2000);
+        }
+      });
+    };
+
+    // Load books from database
+    function loadBooks() {
+      db.ref('books').once('value', function(snapshot) {
+        const dbBody = document.getElementById('dbBody');
+        dbBody.innerHTML = "";
+        const data = snapshot.val();
+        if (data) {
+          document.getElementById('dbTable').style.display = "block";
+          Object.values(data).forEach(book => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${book.isbn}</td>
+                            <td>${book.name}</td>
+                            <td>${book.author}</td>
+                            <td>${book.image ? `<img src="${book.image}" alt="cover" style="height:60px;">` : 'No image'}</td>`;
+            dbBody.appendChild(tr);
+          });
+        } else {
+          document.getElementById('dbTable').style.display = "none";
+        }
+      });
+    }
+
+    // Initial load
+    loadBooks();
+  </script>
+</body>
+</html>

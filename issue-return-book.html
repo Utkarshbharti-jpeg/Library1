@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Issue/Return Book</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: #f7f8fa;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 2rem 2.5rem;
+      margin-top: 3rem;
+      min-width: 340px;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2 {
+      font-family: 'Montserrat', sans-serif;
+      color: #192f6a;
+      margin-bottom: 1.2rem;
+    }
+    label {
+      font-weight: 600;
+      color: #192f6a;
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+      align-self: flex-start;
+    }
+    input, select {
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #3b5998;
+      font-size: 1rem;
+      font-family: 'Roboto',sans-serif;
+      margin-bottom: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      margin-bottom: 1rem;
+    }
+    button:hover {
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      transform: scale(1.04);
+    }
+    .msg {
+      color: #3b5998;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .book-details {
+      background: #f7f8fa;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(25,47,106,0.07);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      width: 100%;
+      font-size: 1rem;
+    }
+    .book-details img {
+      height: 60px;
+      margin-bottom: 0.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+    }
+    .issued-info {
+      background: #ffeaea;
+      color: #c0392b;
+      border-radius: 8px;
+      padding: 0.7rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .success-info {
+      background: #eafeea;
+      color: #27ae60;
+      border-radius: 8px;
+      padding: 0.7rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .issue-form {
+      background: #f7f8fa;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(25,47,106,0.07);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      width: 100%;
+      font-size: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Issue / Return Book</h2>
+    <form id="isbnForm" autocomplete="off">
+      <label for="isbnInput">Enter ISBN Number</label>
+      <input type="text" id="isbnInput" required placeholder="ISBN">
+      <button type="submit">Lookup Book</button>
+      <div class="msg" id="isbnMsg"></div>
+    </form>
+    <div id="bookDetails"></div>
+    <div id="issueFormContainer"></div>
+  </div>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      databaseURL: "https://cvvvlibrary-default-rtdb.firebaseio.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Classes and sections
+    const classes = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+    const sections = ["A", "B", "C", "D"];
+
+    // Lookup book by ISBN
+    document.getElementById('isbnForm').onsubmit = function(e) {
+      e.preventDefault();
+      let isbn = document.getElementById('isbnInput').value.trim().replace(/-/g, '');
+      const isbnMsg = document.getElementById('isbnMsg');
+      const bookDetails = document.getElementById('bookDetails');
+      const issueFormContainer = document.getElementById('issueFormContainer');
+      isbnMsg.textContent = "";
+      bookDetails.innerHTML = "";
+      issueFormContainer.innerHTML = "";
+
+      if (!isbn) {
+        isbnMsg.textContent = "Please enter an ISBN.";
+        return;
+      }
+
+      // Check if book exists
+      db.ref('books/' + isbn).once('value', function(snapshot) {
+        if (snapshot.exists()) {
+          const book = snapshot.val();
+          // Check if book is issued
+          db.ref('issued_books/' + isbn).once('value', function(issuedSnap) {
+            if (issuedSnap.exists()) {
+              const issued = issuedSnap.val();
+              bookDetails.innerHTML = `
+                <div class="book-details">
+                  ${book.image ? `<img src="${book.image}" alt="cover">` : ''}
+                  <div><strong>${book.name}</strong></div>
+                  <div>Author: ${book.author}</div>
+                  <div>ISBN: ${book.isbn}</div>
+                  <div>Genre: ${Array.isArray(book.genres) ? book.genres.join(', ') : book.genres || 'Unknown'}</div>
+                  <div>Status: <span style="color:#e74c3c;font-weight:700;">Issued</span></div>
+                </div>
+                <div class="issued-info">
+                  Issued already to <strong>${issued.studentName}</strong> from <strong>${issued.class}</strong> Section <strong>${issued.section}</strong> on <strong>${issued.date}</strong>.
+                  <br>
+                  <button id="returnBtn">Return Book</button>
+                </div>
+              `;
+              document.getElementById('returnBtn').onclick = function() {
+                db.ref('issued_books/' + isbn).remove(function(error) {
+                  if (error) {
+                    isbnMsg.textContent = "Error returning book.";
+                  } else {
+                    db.ref('books/' + isbn).update({ status: "Available" });
+                    bookDetails.innerHTML = `<div class="success-info">Book returned successfully!</div>`;
+                  }
+                });
+              };
+            } else {
+              // Not issued, show details and issue form
+              bookDetails.innerHTML = `
+                <div class="book-details">
+                  ${book.image ? `<img src="${book.image}" alt="cover">` : ''}
+                  <div><strong>${book.name}</strong></div>
+                  <div>Author: ${book.author}</div>
+                  <div>ISBN: ${book.isbn}</div>
+                  <div>Genre: ${Array.isArray(book.genres) ? book.genres.join(', ') : book.genres || 'Unknown'}</div>
+                  <div>Status: <span style="color:#27ae60;font-weight:700;">Available</span></div>
+                </div>
+              `;
+              issueFormContainer.innerHTML = `
+                <form id="issueForm" class="issue-form">
+                  <label for="studentName">Student Name</label>
+                  <input type="text" id="studentName" required placeholder="Enter student name">
+                  <label for="classSelect">Class</label>
+                  <select id="classSelect" required>
+                    <option value="">Select class</option>
+                    ${classes.map(cls => `<option value="${cls}">${cls}</option>`).join('')}
+                  </select>
+                  <label for="sectionSelect">Section</label>
+                  <select id="sectionSelect" required>
+                    <option value="">Select section</option>
+                    ${sections.map(sec => `<option value="${sec}">${sec}</option>`).join('')}
+                  </select>
+                  <label for="issueDate">Date of Issue</label>
+                  <input type="date" id="issueDate" required>
+                  <button type="submit">Issue Book</button>
+                </form>
+              `;
+              document.getElementById('issueForm').onsubmit = function(ev) {
+                ev.preventDefault();
+                const studentName = document.getElementById('studentName').value.trim();
+                const classVal = document.getElementById('classSelect').value;
+                const sectionVal = document.getElementById('sectionSelect').value;
+                const issueDate = document.getElementById('issueDate').value;
+                if (!studentName || !classVal || !sectionVal || !issueDate) {
+                  isbnMsg.textContent = "Please fill all fields to issue.";
+                  return;
+                }
+                // Save to issued_books database
+                db.ref('issued_books/' + isbn).set({
+                  isbn: isbn,
+                  bookName: book.name,
+                  author: book.author,
+                  studentName: studentName,
+                  class: classVal,
+                  section: sectionVal,
+                  date: issueDate,
+                  image: book.image || "",
+                  genres: book.genres || [],
+                }, function(error) {
+                  if (error) {
+                    isbnMsg.textContent = "Error issuing book.";
+                  } else {
+                    db.ref('books/' + isbn).update({ status: "Not Available" });
+                    bookDetails.innerHTML = `<div class="success-info">Book issued successfully to ${studentName} (${classVal} ${sectionVal}) on ${issueDate}!</div>`;
+                    issueFormContainer.innerHTML = "";
+                  }
+                });
+              };
+            }
+          });
+        } else {
+          isbnMsg.textContent = "Book not found with this ISBN.";
+        }
+      });
+    };
+  </script>
+</body>
+</html>

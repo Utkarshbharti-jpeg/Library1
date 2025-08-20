@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CVVV Library Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: url('https://chinmayavvdelhi.ac.in/assets/gallery/28.jpg') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .main-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .login-container {
+      background: rgba(255,255,255,0.18);
+      border-radius: 32px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.13);
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 340px;
+      max-width: 370px;
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.25);
+      margin-top: 2rem;
+    }
+    h2 {
+      color: #192f6a;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.5rem;
+      margin-bottom: 0.7rem;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .welcome-text {
+      color: #192f6a;
+      font-size: 1.05rem;
+      font-family: 'Roboto', sans-serif;
+      text-align: center;
+      margin-bottom: 2rem;
+      font-weight: 500;
+    }
+    label {
+      color: #192f6a;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      margin-bottom: 0.3rem;
+      display: block;
+      font-size: 1rem;
+    }
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.2rem;
+      border-radius: 10px;
+      border: 1px solid #192f6a;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.7);
+      color: #192f6a;
+      font-family: 'Roboto', sans-serif;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.09);
+      transition: border 0.2s;
+      text-align: center;
+    }
+    input[type="email"]:focus, input[type="password"]:focus {
+      border: 2px solid #3b5998;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 1rem 0;
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(25,47,106,0.13);
+      transition: background 0.2s, transform 0.2s;
+      margin-bottom: 1rem;
+    }
+    .login-btn:hover {
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      transform: scale(1.04);
+    }
+    .error-msg {
+      color: #e74c3c;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 500;
+    }
+    /* Fade out animation for books and login */
+    .fade-out-books {
+      opacity: 0 !important;
+      transform: translateY(-120px) scale(0.8) !important;
+      pointer-events: none !important;
+    }
+    .fade-out-login {
+      opacity: 0 !important;
+      transform: translateY(-120px) scale(0.8) !important;
+      pointer-events: none !important;
+      transition: opacity 0.8s, transform 1s cubic-bezier(.77,0,.18,1);
+    }
+    /* Principal's message section */
+    #principal-message {
+      margin: 6rem auto 0 auto;
+      max-width: 700px;
+      background: rgba(255,255,255,0.22);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.12);
+      padding: 2.5rem 2rem;
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.25);
+      text-align: center;
+      color: #192f6a;
+      font-family: 'Montserrat',sans-serif;
+      font-size: 1.22rem;
+      line-height: 1.7;
+    }
+    /* Committee card styles */
+    .committee-card {
+      background: rgba(255,255,255,0.18);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 2rem 1.2rem 1.2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.25);
+      min-height: 260px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .committee-card img {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.09);
+    }
+    .committee-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #192f6a;
+      margin-bottom: 0.3rem;
+      text-align: center;
+    }
+    .committee-post {
+      font-size: 1rem;
+      color: #3b5998;
+      margin-bottom: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+    }
+    .committee-quote {
+      font-size: 0.98rem;
+      color: #111; /* Changed to black for better visibility */
+      font-style: italic;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    .committee-card:hover {
+      box-shadow: 0 8px 32px rgba(25,47,106,0.18);
+      transform: scale(1.04);
+    }
+    .committee-slideshow-title {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #192f6a;
+      font-family: 'Montserrat',sans-serif;
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      margin-top: -1.2rem;
+      background: rgba(255,255,255,0.18);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 1rem 0 0.5rem 0;
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    /* Book review dialogues styles */
+    .book-review-dialogues {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin: 2.5rem 0 0 0;
+      width: 100%;
+      max-width: 700px;
+    }
+    .book-review-card {
+      background: rgba(255,255,255,0.97); /* More opaque */
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.18); /* Stronger shadow */
+      padding: 1.2rem 1.5rem;
+      min-width: 220px;
+      max-width: 320px;
+      font-size: 1.05rem;
+      color: #192f6a;
+      font-family: 'Roboto', sans-serif;
+      border: 2px solid #3b5998; /* More visible border */
+      margin-bottom: 0.5rem;
+      position: relative;
+      transition: opacity 0.8s, transform 1s cubic-bezier(.77,0,.18,1);
+    }
+    .book-review-card span {
+      display: block;
+    }
+    .fade-out-login {
+      transition: opacity 0.8s, transform 1s cubic-bezier(.77,0,.18,1);
+    }
+    .fade-out-login.scrolled {
+      opacity: 0 !important;
+      transform: translateY(-120px) scale(0.8) !important;
+      pointer-events: none !important;
+    }
+    /* New styles for Did You Know section */
+    #did-you-know {
+      background: rgba(255,255,255,0.18);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.13);
+      padding: 2rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-family: 'Roboto',sans-serif;
+      color: #192f6a;
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      min-width: 260px;
+      max-width: 340px;
+      align-self: flex-start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      margin-top: 2.2rem; /* Same as login box */
+    }
+
+    /* Popup Modal for Homepage Photo & Message */
+    #homepagePopup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      background: rgba(25,47,106,0.18);
+      align-items: center;
+      justify-content: center;
+    }
+    #homepagePopup > div {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.18);
+      padding: 2.5rem 2rem;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+    }
+    #homepagePopup img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 18px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+      margin-bottom: 1.2rem;
+    }
+    #homepagePopup button {
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+      cursor: pointer;
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    // Your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    // Redirect to login if not authenticated
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (!user) {
+        window.location.replace("../../school-lib.html"); // path to your login page
+      }
+    });
+
+    // Fetch homepage photo & message from Firebase on load
+    document.addEventListener('DOMContentLoaded', function() {
+      const db = firebase.database();
+      db.ref('homepage_popup').once('value', function(snapshot) {
+        const data = snapshot.val();
+        if (data && data.photoUrl) {
+          document.getElementById('popupPhoto').src = data.photoUrl;
+          document.getElementById('popupMsg').textContent = data.message || '';
+          document.getElementById('homepagePopup').style.display = 'flex';
+        }
+      });
+    });
+
+    // Show the popup automatically on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('homepagePopup').style.display = 'flex';
+    });
+  </script>
+</head>
+<body>
+  <div class="main-content" style="display: flex; flex-direction: row; align-items: flex-start; justify-content: center; min-height: 100vh; width: 100%;">
+    <!-- Did You Know section, now at the top of the left column and aligned with login box -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem; margin-right:2.5rem; margin-top:2.2rem; max-width:340px; justify-content: flex-start;">
+      <div style="display: flex; align-items: center;">
+        <div id="did-you-know" style="
+          background: rgba(255,255,255,0.18);
+          border-radius: 24px;
+          box-shadow: 0 8px 32px rgba(25,47,106,0.13);
+          padding: 2rem 1.5rem;
+          border: 1px solid rgba(255,255,255,0.25);
+          font-family: 'Roboto',sans-serif;
+          color: #192f6a;
+          backdrop-filter: blur(12px) saturate(180%);
+          -webkit-backdrop-filter: blur(12px) saturate(180%);
+          min-width: 260px;
+          max-width: 340px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          margin-bottom: 0;
+          margin-top: 0;
+        ">
+          <span style="font-weight:700; color:#3b5998; font-size:1.2rem; margin-bottom:0.7rem;">Did You Know?</span>
+          <ul style="margin:0; padding-left:1.2rem; font-size:1rem;">
+            <li>The word "literature" comes from the Latin 'litteratura', meaning "writing formed with letters".</li>
+            <li>William Shakespeare invented over 1,700 words that we still use today!</li>
+            <li>The oldest known written story is the Epic of Gilgamesh from ancient Mesopotamia.</li>
+            <li>Jane Austen published her novels anonymously during her lifetime.</li>
+            <li>“To Kill a Mockingbird” by Harper Lee won the Pulitzer Prize in 1961.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="left-reviews" style="display:flex; flex-direction:column; gap:1.5rem; max-width:320px;">
+        <div class="book-review-card fade-out-login">
+          <span style="font-weight:600;">Atomic Habits</span>
+          <span style="font-style:italic;">by James Clear</span>
+          <span style="color:#3b5998;">"Helped me build better habits for studies!"</span>
+          <span style="font-size:0.95rem;color:#888;">- Aarav, Class 8B</span>
+        </div>
+        <div class="book-review-card fade-out-login">
+          <span style="font-weight:600;">Harry Potter</span>
+          <span style="font-style:italic;">by J.K. Rowling</span>
+          <span style="color:#3b5998;">"Magical and fun, I loved every page!"</span>
+          <span style="font-size:0.95rem;color:#888;">- Ishita, Class 7A</span>
+        </div>
+        <div class="book-review-card fade-out-login">
+          <span style="font-weight:600;">Percy Jackson</span>
+          <span style="font-style:italic;">by Rick Riordan</span>
+          <span style="color:#3b5998;">"Adventure and fun, highly recommended!"</span>
+          <span style="font-size:0.95rem;color:#888;">- Rahul, Class 8C</span>
+        </div>
+        <div class="book-review-card fade-out-login">
+          <span style="font-weight:600;">Matilda</span>
+          <span style="font-style:italic;">by Roald Dahl</span>
+          <span style="color:#3b5998;">"Funny and clever, I loved it!"</span>
+          <span style="font-size:0.95rem;color:#888;">- Ananya, Class 6B</span>
+        </div>
+      </div>
+    </div>
+    <!-- Login box in the center with logo above, both centered -->
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <img src="https://www.chinmayavvdelhi.ac.in/static/logo-1d4956762987341923215db4871e88b4.png"
+           alt="School Logo"
+           style="height:110px;width:auto;margin-bottom:2rem;box-shadow:0 4px 16px rgba(25,47,106,0.13);background:#fff;border-radius:16px;padding:0.5rem;display:block; margin-left:auto; margin-right:auto;">
+      <div id="main-login" class="login-container">
+        <h2>
+          Hari Om!
+        </h2>
+        <div class="welcome-text">
+          Welcome to the Chinmaya Vidyalaya Vasant Vihar Library Portal.
+        </div>
+        <form id="loginForm" autocomplete="off" style="display: flex; flex-direction: column; align-items: center;">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="Enter email" style="text-align:center;">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required style="text-align:center;">
+          <button type="submit" class="login-btn">Login</button>
+          <div class="error-msg" id="errorMsg"></div>
+        </form>
+      </div>
+    </div>
+    <!-- Right side review boxes -->
+    <div id="right-reviews" style="display:flex; flex-direction:column; gap:1.5rem; margin-left:2.5rem; margin-top:2.5rem; max-width:320px;">
+      <div class="book-review-card fade-out-login">
+        <span style="font-weight:600;">Wings of Fire</span>
+        <span style="font-style:italic;">by A.P.J. Abdul Kalam</span>
+        <span style="color:#3b5998;">"Very inspiring and motivating!"</span>
+        <span style="font-size:0.95rem;color:#888;">- Kabir, Class 9C</span>
+      </div>
+      <div class="book-review-card fade-out-login">
+        <span style="font-weight:600;">The Alchemist</span>
+        <span style="font-style:italic;">by Paulo Coelho</span>
+        <span style="color:#3b5998;">"A beautiful story about dreams."</span>
+        <span style="font-size:0.95rem;color:#888;">- Simran, Class 10A</span>
+      </div>
+      <div class="book-review-card fade-out-login">
+        <span style="font-weight:600;">Diary of a Young Girl</span>
+        <span style="font-style:italic;">by Anne Frank</span>
+        <span style="color:#3b5998;">"A moving story that teaches hope."</span>
+        <span style="font-size:0.95rem;color:#888;">- Mehak, Class 9A</span>
+      </div>
+      <div class="book-review-card fade-out-login">
+        <span style="font-weight:600;">To Kill a Mockingbird</span>
+        <span style="font-style:italic;">by Harper Lee</span>
+        <span style="color:#3b5998;">"A classic everyone should read."</span>
+        <span style="font-size:0.95rem;color:#888;">- Rohan, Class 10B</span>
+      </div>
+    </div>
+  </div>
+  <!-- Principal message only -->
+  <section id="principal-message" style="margin-top: 2.5rem;">
+    <h2 style="font-size:1.7rem;margin-bottom:1.2rem;">A Message from Our Principal</h2>
+    <p>
+      "At Chinmaya Vidyalaya Vasant Vihar, we believe that every book opens a new world of possibilities. Our library is not just a room of books, but a gateway to knowledge, imagination, and growth. I encourage every student to make reading a daily habit, to explore, question, and discover. Let us nurture a culture where curiosity thrives and learning never ends."
+      <br><br>
+      <span style="font-size:1.05rem;color:#3b5998;font-style:italic;">- Principal, Chinmaya Vidyalaya Vasant Vihar</span>
+    </p>
+  </section>
+  <!-- Automatic Library Committee Slideshow -->
+  <section id="committee" style="margin: 5rem auto 0 auto; max-width: 900px;">
+    <div class="committee-slideshow" id="committeeSlideshow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;justify-content:center;align-items:center;min-height:180px;">
+      <!-- Slides and title will be injected here -->
+    </div>
+  </section>
+  <footer style="width: 100%; background: rgba(255,255,255,0.18); color: #192f6a; font-size: 1rem; border-radius: 24px 24px 0 0; box-shadow: 0 -2px 12px rgba(25,47,106,0.08); margin-top: 4rem; padding: 1.2rem 2rem; text-align: center; animation: fadeInFooter 1.2s; backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); border: 1px solid rgba(255,255,255,0.25);">
+    &copy; 2025 CVVV Library. Made with love by the Library Committee of Chinmaya Vidyalaya Vasant Vihar.
+  </footer>
+  <!-- Popup Modal for Homepage Photo & Message -->
+  <div id="homepagePopup" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(25,47,106,0.18);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:24px;box-shadow:0 8px 32px rgba(25,47,106,0.18);padding:2.5rem 2rem;max-width:400px;text-align:center;position:relative;">
+      <img id="popupPhoto" src="" alt="Homepage Photo" style="max-width:100%;max-height:220px;border-radius:18px;box-shadow:0 2px 8px rgba(25,47,106,0.13);margin-bottom:1.2rem;">
+      <div id="popupMsg" style="font-size:1.15rem;color:#192f6a;margin-bottom:1.2rem;"></div>
+      <button onclick="document.getElementById('homepagePopup').style.display='none';" style="padding:0.7rem 1.5rem;font-size:1rem;font-weight:700;background:linear-gradient(90deg,#192f6a,#3b5998);color:#fff;border:none;border-radius:8px;box-shadow:0 2px 8px rgba(25,47,106,0.13);cursor:pointer;">Close</button>
+    </div>
+  </div>
+  <script>
+    document.getElementById('loginForm').onsubmit = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('errorMsg');
+
+      firebase.auth().signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          errorMsg.textContent = '';
+          setTimeout(() => {
+            window.location.href = 'library-dashboard/src/dashboard.html';
+          }, 800);
+        })
+        .catch((error) => {
+          errorMsg.textContent = 'Invalid email or password. Please try again.';
+        });
+    };
+
+    // Fade out books and login box on scroll with smooth animation
+    window.addEventListener('scroll', function() {
+      const scrollY = window.scrollY;
+      const fadePoint = 120;
+      const loginBox = document.getElementById('main-login');
+      const leftReviews = document.getElementById('left-reviews');
+      const rightReviews = document.getElementById('right-reviews');
+      if (scrollY > fadePoint) {
+        loginBox.classList.add('scrolled');
+        Array.from(leftReviews.children).forEach(card => card.classList.add('scrolled'));
+        Array.from(rightReviews.children).forEach(card => card.classList.add('scrolled'));
+      } else {
+        loginBox.classList.remove('scrolled');
+        Array.from(leftReviews.children).forEach(card => card.classList.remove('scrolled'));
+        Array.from(rightReviews.children).forEach(card => card.classList.remove('scrolled'));
+      }
+    });
+
+    // Automatic slideshow for committee members
+    const slideshow = document.getElementById('committeeSlideshow');
+    let committeeMembers = [];
+    let currentSlide = 0;
+
+    function showCommitteeSlide(slideIdx) {
+      slideshow.innerHTML = '';
+      // Add the title inside the glass box grid
+      const title = document.createElement('div');
+      title.className = 'committee-slideshow-title';
+      title.textContent = "Meet the Library Committee";
+      slideshow.appendChild(title);
+
+      const membersPerSlide = 4;
+      const startIdx = slideIdx * membersPerSlide;
+      const endIdx = Math.min(startIdx + membersPerSlide, committeeMembers.length);
+      for (let i = startIdx; i < endIdx; i++) {
+        const member = committeeMembers[i];
+        const card = document.createElement('div');
+        card.className = 'committee-card';
+        card.innerHTML = `
+          <img src="${member.photoUrl || 'https://openlibrary.org/images/icons/avatar_book-sm.png'}" alt="${member.name}">
+          <div class="committee-name">${member.name}</div>
+          <div class="committee-post">${member.post}</div>
+          <div class="committee-quote">"${member.quote || ''}"</div>
+        `;
+        slideshow.appendChild(card);
+      }
+    }
+
+    function startCommitteeSlideshow() {
+      setInterval(() => {
+        currentSlide = (currentSlide + 1) % Math.ceil(committeeMembers.length / 4);
+        showCommitteeSlide(currentSlide);
+      }, 4000);
+    }
+
+    // Fetch committee members from the database
+    function loadCommitteeMembers() {
+      const db = firebase.database();
+      db.ref('members').once('value', function(snapshot) {
+        const data = snapshot.val();
+        committeeMembers = data ? Object.values(data) : [];
+        currentSlide = 0;
+        showCommitteeSlide(currentSlide);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadCommitteeMembers();
+      startCommitteeSlideshow();
+    });
+
+    const didYouKnowFacts = [
+      "The word \"literature\" comes from the Latin 'litteratura', meaning \"writing formed with letters\".",
+      "William Shakespeare invented over 1,700 words that we still use today!",
+      "The oldest known written story is the Epic of Gilgamesh from ancient Mesopotamia.",
+      "Jane Austen published her novels anonymously during her lifetime.",
+      "“To Kill a Mockingbird” by Harper Lee won the Pulitzer Prize in 1961.",
+      "The longest novel ever written is 'In Search of Lost Time' by Marcel Proust.",
+      "Charles Dickens wrote his novels in monthly installments for magazines.",
+      "The first book ever printed was the Gutenberg Bible in the 1450s.",
+      "J.K. Rowling wrote the first Harry Potter book in cafes in Edinburgh.",
+      "The Library of Alexandria was one of the largest and most significant libraries of the ancient world."
+    ];
+
+    // Pick a fact based on the day of the year
+    function getTodaysFact() {
+      const now = new Date();
+      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      return didYouKnowFacts[dayOfYear % didYouKnowFacts.length];
+    }
+
+    // Update the Did You Know box
+    document.addEventListener('DOMContentLoaded', function() {
+      const didYouKnowBox = document.getElementById('did-you-know');
+      if (didYouKnowBox) {
+        didYouKnowBox.innerHTML = `
+          <span style="font-weight:700; color:#3b5998; font-size:1.2rem; margin-bottom:0.7rem;">Did You Know?</span>
+          <ul style="margin:0; padding-left:1.2rem; font-size:1rem;">
+            <li>${getTodaysFact()}</li>
+          </ul>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

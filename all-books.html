@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Books (Admin Only)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: #f7f8fa;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .db-table {
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 900px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 2rem;
+      font-size: 1rem;
+    }
+    .db-table th, .db-table td {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #e3e3e3;
+      text-align: left;
+    }
+    .db-table th {
+      color: #192f6a;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: #f7f8fa;
+    }
+    .db-table tr:last-child td {
+      border-bottom: none;
+    }
+    .pagination {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .pagination button, .pagination span {
+      margin: 0 4px;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      background: #e6e8fa;
+      color: #192f6a;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pagination .active {
+      background: #192f6a;
+      color: #fff;
+    }
+    .pagination button:disabled {
+      background: #ccc;
+      color: #888;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h2 style="margin-top:2rem;color:#192f6a;font-family:'Montserrat',sans-serif;">All Books (Admin Only)</h2>
+  <div class="db-table" id="dbTable" style="display:none;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>ISBN</th>
+          <th>Book Name</th>
+          <th>Author</th>
+          <th>Cover</th>
+          <th>Genre</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="dbBody"></tbody>
+    </table>
+    <div class="pagination" id="pagination"></div>
+  </div>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      databaseURL: "https://cvvvlibrary-default-rtdb.firebaseio.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let booksArr = [];
+    let currentPage = 1;
+    const booksPerPage = 15;
+
+    function renderTable() {
+      const dbBody = document.getElementById('dbBody');
+      dbBody.innerHTML = "";
+      const startIdx = (currentPage - 1) * booksPerPage;
+      const endIdx = startIdx + booksPerPage;
+      const pageBooks = booksArr.slice(startIdx, endIdx);
+
+      pageBooks.forEach(book => {
+        // Check issued_books database for this ISBN
+        db.ref('issued_books/' + book.isbn).once('value', function(issuedSnap) {
+          let issuedInfo = '';
+          if (issuedSnap.exists()) {
+            const issued = issuedSnap.val();
+            issuedInfo = `<br><span style="color:#c0392b;font-size:0.97em;">
+              Issued to <strong>${issued.studentName}</strong> (${issued.class} ${issued.section}) on <strong>${issued.date}</strong>
+            </span>`;
+          }
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${book.isbn}</td>
+                          <td>${book.name}</td>
+                          <td>${book.author}</td>
+                          <td>${book.image ? `<img src="${book.image}" alt="cover" style="height:60px;">` : 'No image'}</td>
+                          <td>${
+                            Array.isArray(book.genres)
+                              ? book.genres.map(g => `<span style="background:#e6e8fa;color:#192f6a;padding:2px 8px;border-radius:8px;margin-right:4px;font-size:0.95em;">${g}</span>`).join('')
+                              : (book.genres || 'Unknown')
+                          }</td>
+                          <td>
+                            <span style="background:${book.status==='Available'?'#27ae60':'#e74c3c'};color:#fff;padding:2px 10px;border-radius:8px;font-size:0.95em;">
+                              ${book.status||'Unknown'}
+                            </span>
+                            ${issuedInfo}
+                          </td>`;
+          dbBody.appendChild(tr);
+        });
+      });
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = "";
+      const totalPages = Math.ceil(booksArr.length / booksPerPage);
+
+      if (totalPages <= 1) return;
+
+      // Previous button
+      const prevBtn = document.createElement('button');
+      prevBtn.textContent = "Previous";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.onclick = function() {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable();
+        }
+      };
+      pagination.appendChild(prevBtn);
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        const pageBtn = document.createElement('span');
+        pageBtn.textContent = i;
+        pageBtn.className = (i === currentPage) ? "active" : "";
+        pageBtn.style.cursor = "pointer";
+        pageBtn.onclick = function() {
+          currentPage = i;
+          renderTable();
+        };
+        pagination.appendChild(pageBtn);
+      }
+
+      // Next button
+      const nextBtn = document.createElement('button');
+      nextBtn.textContent = "Next";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.onclick = function() {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderTable();
+        }
+      };
+      pagination.appendChild(nextBtn);
+    }
+
+    function loadAllBooks() {
+      db.ref('books').once('value', function(snapshot) {
+        const data = snapshot.val();
+        if (data) {
+          document.getElementById('dbTable').style.display = "block";
+          booksArr = Object.values(data);
+          currentPage = 1;
+          renderTable();
+        } else {
+          document.getElementById('dbTable').style.display = "none";
+        }
+      });
+    }
+
+    // Initial load
+    loadAllBooks();
+
+    // Restrict access (simple client-side check, for demo only)
+    // In production, use proper authentication!
+    // if (!isAdminUser()) { window.location.href = "unauthorized.html"; }
+  </script>
+</body>
+</html>

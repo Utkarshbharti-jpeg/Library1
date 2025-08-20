@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Commands - Edit Homepage & Committee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: #f7f8fa;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      color: #192f6a;
+      margin-top: 2rem;
+      margin-bottom: 1.2rem;
+      font-size: 2rem;
+      text-align: center;
+    }
+    .admin-section {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 2rem 2.5rem;
+      margin: 2rem 0;
+      min-width: 340px;
+      max-width: 600px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    label {
+      font-weight: 600;
+      color: #192f6a;
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+      align-self: flex-start;
+    }
+    input, select, textarea {
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #3b5998;
+      font-size: 1rem;
+      font-family: 'Roboto',sans-serif;
+      margin-bottom: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg,#192f6a,#3b5998);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(25,47,106,0.13);
+      cursor: pointer;
+      margin-bottom: 1rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    button:hover {
+      background: linear-gradient(90deg,#3b5998,#192f6a);
+      transform: scale(1.04);
+    }
+    .admin-msg {
+      color: #3b5998;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .committee-list {
+      width: 100%;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+    .committee-member-box {
+      background: #f7f8fa;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(25,47,106,0.07);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+    }
+    .committee-member-box img {
+      height: 60px;
+      width: 60px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #192f6a;
+      background: #fff;
+    }
+    .committee-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .remove-btn {
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-weight: 700;
+      margin-left: 1rem;
+    }
+    .remove-btn:hover {
+      background: #c0392b;
+    }
+    /* New styles for active members table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+    }
+    th, td {
+      padding: 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #f7f8fa;
+      color: #192f6a;
+      font-weight: 600;
+    }
+    tr:hover {
+      background: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+  <h1>Admin Commands</h1>
+  <section class="admin-section">
+    <h2>Edit Homepage Popup</h2>
+    <form id="homepagePopupForm" enctype="multipart/form-data">
+      <label for="popupPhotoInput">Upload Popup Photo</label>
+      <input type="file" id="popupPhotoInput" accept="image/*">
+      <label for="popupMsgInput">Homepage Message</label>
+      <textarea id="popupMsgInput" rows="3"></textarea>
+      <button type="submit">Save Homepage Popup</button>
+      <div class="admin-msg" id="popupSaveMsg"></div>
+    </form>
+  </section>
+  <section class="admin-section">
+    <h2>Edit Library Committee Members</h2>
+    <form id="addCommitteeForm" enctype="multipart/form-data">
+      <label for="memberPhotoInput">Member Photo</label>
+      <input type="file" id="memberPhotoInput" accept="image/*">
+      <label for="memberNameInput">Member Name</label>
+      <input type="text" id="memberNameInput" required>
+      <label for="memberPostInput">Member Post</label>
+      <input type="text" id="memberPostInput" required>
+      <label for="memberQuoteInput">Member Quote</label>
+      <textarea id="memberQuoteInput" rows="2"></textarea>
+      <label>Genre Head (select one or more)</label>
+      <div id="genreCheckboxes" style="display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+        <label><input type="checkbox" value="Sci-Fi"> Sci-Fi</label>
+        <label><input type="checkbox" value="Classics"> Classics</label>
+        <label><input type="checkbox" value="Fiction"> Fiction</label>
+        <label><input type="checkbox" value="Hindi_Literature"> Hindi Literature</label>
+        <label><input type="checkbox" value="Poetry"> Poetry</label>
+        <label><input type="checkbox" value="Mythology"> Mythology</label>
+        <label><input type="checkbox" value="Self Help Books"> Self Help Books</label>
+        <label><input type="checkbox" value="Political Science and Current Affairs"> Political Science and Current Affairs</label>
+        <label><input type="checkbox" value="Finance"> Finance</label>
+        <label><input type="checkbox" value="Romance"> Romance</label>
+        <label><input type="checkbox" value="Crime"> Crime</label>
+        <label><input type="checkbox" value="Mystery"> Mystery</label>
+        <label><input type="checkbox" value="Horror"> Horror</label>
+        <label><input type="checkbox" value="Fantasy"> Fantasy</label>
+      </div>
+      <button type="submit">Add/Update Member</button>
+      <div class="admin-msg" id="committeeSaveMsg"></div>
+    </form>
+    <div class="committee-list" id="committeeList"></div>
+    <h2 style="margin-top:2rem;color:#192f6a;">Active Committee Members</h2>
+    <div style="width:100%;overflow-x:auto;">
+      <table id="activeMembersTable" style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(25,47,106,0.07);margin-bottom:2rem;">
+        <thead>
+          <tr style="background:#f7f8fa;">
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Post</th>
+            <th>Quote</th>
+            <th>Genre Head</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="activeMembersBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      databaseURL: "https://cvvvlibrary-default-rtdb.firebaseio.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const storage = firebase.storage();
+
+    // Homepage popup logic
+    document.getElementById('homepagePopupForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('popupPhotoInput');
+      const msgInput = document.getElementById('popupMsgInput');
+      const saveMsg = document.getElementById('popupSaveMsg');
+      let photoUrl = '';
+
+      if (fileInput.files[0]) {
+        // Upload image to Firebase Storage
+        const storageRef = firebase.storage().ref('homepage_popup/' + fileInput.files[0].name);
+        await storageRef.put(fileInput.files[0]);
+        photoUrl = await storageRef.getDownloadURL();
+      } else {
+        // If no new image, keep previous image if exists
+        const prevData = await firebase.database().ref('homepage_popup').once('value').then(snap => snap.val());
+        if (prevData && prevData.photoUrl) photoUrl = prevData.photoUrl;
+      }
+
+      // Save to database
+      firebase.database().ref('homepage_popup').set({
+        photoUrl: photoUrl,
+        message: msgInput.value
+      }, function(error) {
+        if (error) {
+          saveMsg.textContent = "Error saving popup!";
+        } else {
+          saveMsg.textContent = "Homepage popup updated!";
+        }
+      });
+    };
+
+    // Committee members logic
+    function renderCommitteeList(members) {
+      const list = document.getElementById('committeeList');
+      list.innerHTML = '';
+      Object.entries(members || {}).forEach(([key, member]) => {
+        const box = document.createElement('div');
+        box.className = 'committee-member-box';
+        box.innerHTML = `
+          <img src="${member.photoUrl || 'https://openlibrary.org/images/icons/avatar_book-sm.png'}" alt="${member.name}">
+          <div class="committee-fields">
+            <label>Name</label>
+            <input type="text" value="${member.name}" data-key="${key}" class="edit-name">
+            <label>Post</label>
+            <input type="text" value="${member.post}" data-key="${key}" class="edit-post">
+            <label>Quote</label>
+            <textarea rows="2" data-key="${key}" class="edit-quote">${member.quote || ''}</textarea>
+            <label>Genre Head</label>
+            <div class="genre-checkboxes" style="display:flex;flex-wrap:wrap;gap:1rem;">
+              ${[
+                "Sci-Fi","Classics","Fiction","Hindi_Literature","Poetry","Mythology",
+                "Self Help Books","Political Science and Current Affairs","Finance",
+                "Romance","Crime","Mystery","Horror","Fantasy"
+              ].map(g => `<label><input type="checkbox" value="${g}" ${member.genres && member.genres.includes(g) ? 'checked' : ''}> ${g}</label>`).join('')}
+            </div>
+          </div>
+          <button class="remove-btn" data-key="${key}">Remove</button>
+        `;
+        list.appendChild(box);
+      });
+
+      // Edit logic
+      list.querySelectorAll('.edit-name').forEach(input => {
+        input.onchange = function() {
+          const key = this.dataset.key;
+          db.ref('members/' + key + '/name').set(this.value);
+        };
+      });
+      list.querySelectorAll('.edit-post').forEach(input => {
+        input.onchange = function() {
+          const key = this.dataset.key;
+          db.ref('members/' + key + '/post').set(this.value);
+        };
+      });
+      list.querySelectorAll('.edit-quote').forEach(textarea => {
+        textarea.onchange = function() {
+          const key = this.dataset.key;
+          db.ref('members/' + key + '/quote').set(this.value);
+        };
+      });
+      list.querySelectorAll('.genre-checkboxes').forEach(div => {
+        div.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.onchange = function() {
+            const key = div.closest('.committee-member-box').querySelector('.edit-name').dataset.key;
+            const selectedGenres = Array.from(div.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+            db.ref('members/' + key + '/genres').set(selectedGenres);
+          };
+        });
+      });
+      // Remove logic
+      list.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.onclick = function() {
+          const key = this.dataset.key;
+          db.ref('members/' + key).remove();
+        };
+      });
+    }
+
+    function renderActiveMembersTable(members) {
+      const body = document.getElementById('activeMembersBody');
+      body.innerHTML = '';
+      Object.entries(members || {}).forEach(([key, member]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <img src="${member.photoUrl || 'https://openlibrary.org/images/icons/avatar_book-sm.png'}" alt="${member.name}" style="height:48px;width:48px;object-fit:cover;border-radius:50%;border:2px solid #192f6a;">
+          </td>
+          <td>${member.name}</td>
+          <td>${member.post}</td>
+          <td>${member.quote || ''}</td>
+          <td>${member.genres ? member.genres.join(', ') : ''}</td>
+          <td>
+            <button class="remove-btn" data-key="${key}" style="padding:0.3rem 0.8rem;">Remove</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+
+      // Remove logic for table
+      body.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.onclick = function() {
+          const key = this.dataset.key;
+          db.ref('members/' + key).remove();
+        };
+      });
+    }
+
+    function loadCommitteeMembers() {
+      db.ref('members').on('value', function(snapshot) {
+        const members = snapshot.val();
+        renderCommitteeList(members);
+        renderActiveMembersTable(members);
+      });
+    }
+    loadCommitteeMembers();
+
+    // Add/Update member logic
+    document.getElementById('addCommitteeForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('memberPhotoInput');
+      const nameInput = document.getElementById('memberNameInput');
+      const postInput = document.getElementById('memberPostInput');
+      const quoteInput = document.getElementById('memberQuoteInput');
+      const saveMsg = document.getElementById('committeeSaveMsg');
+      const checkedGenres = Array.from(document.querySelectorAll('#genreCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+      const key = nameInput.value.replace(/\s+/g, '_').toLowerCase();
+
+      // First, get previous photoUrl if exists
+      let photoUrl = '';
+      let memberRef = db.ref('members/' + key);
+      let prevData = await memberRef.once('value').then(snap => snap.val());
+
+      if (fileInput.files[0]) {
+        // Upload new photo
+        const storageRef = storage.ref('committee_members/' + fileInput.files[0].name);
+        await storageRef.put(fileInput.files[0]);
+        photoUrl = await storageRef.getDownloadURL();
+      } else if (prevData && prevData.photoUrl) {
+        // Keep previous photo if updating and no new photo selected
+        photoUrl = prevData.photoUrl;
+      }
+
+      memberRef.set({
+        name: nameInput.value,
+        post: postInput.value,
+        quote: quoteInput.value,
+        photoUrl: photoUrl,
+        genres: checkedGenres
+      }, function(error) {
+        if (error) {
+          saveMsg.textContent = "Error saving member!";
+        } else {
+          saveMsg.textContent = "Member added/updated!";
+          document.getElementById('addCommitteeForm').reset();
+          document.querySelectorAll('#genreCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = false);
+        }
+      });
+    };
+  </script>
+</body>
+</html>

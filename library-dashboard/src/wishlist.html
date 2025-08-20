@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Wishlist</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: url('https://chinmayavvdelhi.ac.in/assets/gallery/27.jpg') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      min-height: 100vh;
+      animation: fadeInBg 1.5s;
+    }
+    .top-strip {
+      width: 100%;
+      background: #192f6a;
+      padding: 0.7rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-sizing: border-box;
+      border-bottom: 2px solid #fff;
+    }
+    .top-strip-left {
+      display: flex;
+      align-items: center;
+    }
+    .top-strip-left img {
+      height: 40px;
+      width: 40px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-right: 1rem;
+      background: #fff;
+      border: 2px solid #fff;
+    }
+    .top-strip-left span {
+      color: #fff;
+      font-family: 'Montserrat',sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .top-strip-right {
+      color: #fff;
+      font-family: 'Montserrat',sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+    main {
+      max-width: 700px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: rgba(255,255,255,0.18);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(25,47,106,0.12);
+      animation: fadeInMain 1.2s;
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    h2 {
+      color: #192f6a;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    ul#wishlistItems {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    ul#wishlistItems li {
+      background: rgba(255,255,255,0.35);
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(25,47,106,0.13);
+      padding: 1rem 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 1.15rem;
+      color: #192f6a;
+      font-family: 'Montserrat',sans-serif;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: popIn 0.7s;
+    }
+    .remove-btn {
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.4rem 1rem;
+      margin-left: 1rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .remove-btn:hover {
+      background: #c0392b;
+      transform: scale(1.07);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95);}
+      to { opacity: 1; transform: scale(1);}
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip">
+    <div class="top-strip-left">
+      <img src="https://www.chinmayavvdelhi.ac.in/static/logo-1d4956762987341923215db4871e88b4.png" alt="School Logo">
+      <span>Library</span>
+    </div>
+    <div class="top-strip-right">
+      Hari Om! <span id="studentName"></span>
+      <svg xmlns="http://www.w3.org/2000/svg" height="28" width="28" viewBox="0 0 24 24" fill="#fff" style="margin-left:0.5rem;">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+  </div>
+  <main>
+    <h2>My Wishlist</h2>
+    <ul id="wishlistItems"></ul>
+  </main>
+  <script>
+    // Student name logic
+    function getStudentName(email) {
+      if (!email) return '';
+      let name = email.split('@')[0];
+      name = name.replace(/[0-9.]/g, '');
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+    let userEmail = localStorage.getItem('userEmail') || 'utkarsh6609@chinmayavvdelhi.ac.in';
+    document.getElementById('studentName').textContent = getStudentName(userEmail);
+
+    // Wishlist logic
+    function getWishlist() {
+      return JSON.parse(localStorage.getItem('wishlistBooks')) || [];
+    }
+    function setWishlist(arr) {
+      localStorage.setItem('wishlistBooks', JSON.stringify(arr));
+    }
+    function renderWishlist() {
+      const ul = document.getElementById('wishlistItems');
+      ul.innerHTML = '';
+      const wishlist = getWishlist();
+      if (wishlist.length === 0) {
+        ul.innerHTML = '<li style="text-align:center;color:#888;">No items in your wishlist.</li>';
+        return;
+      }
+      wishlist.forEach(book => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>${book}</span>
+          <button class="remove-btn" onclick="removeFromWishlist('${book}')">Remove</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+    function removeFromWishlist(bookTitle) {
+      let wishlist = getWishlist().filter(item => item !== bookTitle);
+      setWishlist(wishlist);
+      renderWishlist();
+    }
+    renderWishlist();
+  </script>
+</body>
+</html>

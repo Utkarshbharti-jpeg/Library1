@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Users - Issued Books</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', 'Montserrat', sans-serif;
+      background: #f7f8fa;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2 {
+      font-family: 'Montserrat', sans-serif;
+      color: #192f6a;
+      margin-top: 2rem;
+      margin-bottom: 1.2rem;
+      font-size: 2rem;
+      text-align: center;
+    }
+    .users-table {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(25,47,106,0.13);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+    .users-table th, .users-table td {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #e3e3e3;
+      text-align: left;
+    }
+    .users-table th {
+      color: #192f6a;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: #f7f8fa;
+    }
+    .users-table tr:last-child td {
+      border-bottom: none;
+    }
+    .no-users {
+      color: #e74c3c;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h2>Issued Books - User Details</h2>
+  <div class="users-table" id="usersTable" style="display:none;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Class</th>
+          <th>Section</th>
+          <th>Book Name</th>
+          <th>ISBN</th>
+          <th>Author</th>
+          <th>Date of Issue</th>
+        </tr>
+      </thead>
+      <tbody id="usersBody"></tbody>
+    </table>
+  </div>
+  <div class="no-users" id="noUsersMsg" style="display:none;">No books are currently issued.</div>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcGIK6JcaZkqFUxXBKITTIfFgucFU9P0A",
+      authDomain: "cvvvlibrary.firebaseapp.com",
+      databaseURL: "https://cvvvlibrary-default-rtdb.firebaseio.com",
+      projectId: "cvvvlibrary",
+      storageBucket: "cvvvlibrary.firebasestorage.app",
+      messagingSenderId: "928003161803",
+      appId: "1:928003161803:web:37228ee602ac889c5f254e",
+      measurementId: "G-3CC3DZQKFF"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function loadIssuedBooks() {
+      db.ref('issued_books').once('value', function(snapshot) {
+        const usersBody = document.getElementById('usersBody');
+        const usersTable = document.getElementById('usersTable');
+        const noUsersMsg = document.getElementById('noUsersMsg');
+        usersBody.innerHTML = "";
+        const data = snapshot.val();
+        if (data) {
+          usersTable.style.display = "block";
+          noUsersMsg.style.display = "none";
+          Object.values(data).forEach(entry => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${entry.studentName}</td>
+              <td>${entry.class}</td>
+              <td>${entry.section}</td>
+              <td>${entry.bookName}</td>
+              <td>${entry.isbn}</td>
+              <td>${entry.author}</td>
+              <td>${entry.date}</td>
+            `;
+            usersBody.appendChild(tr);
+          });
+        } else {
+          usersTable.style.display = "none";
+          noUsersMsg.style.display = "block";
+        }
+      });
+    }
+
+    // Initial load
+    loadIssuedBooks();
+  </script>
+</body>
+</html>
